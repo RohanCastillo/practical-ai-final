@@ -1,0 +1,5 @@
+# Seeded training subset (drawn after removing repeated patches) for local
+# CPU work. Full training runs on Amarel.
+seed: 42
+train_subset_size: 20000
+batch_size: 256

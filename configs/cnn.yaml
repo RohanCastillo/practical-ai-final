@@ -1,0 +1,10 @@
+# CNN design: three conv layers (32, 64, then 128 filters, doubling each time),
+# each a 3x3 conv, ReLU, and 2x2 max pooling, then dropout and one output.
+seed: 42
+conv_channels: [32, 64, 128]
+dropout: 0.3  # starting value, tuned later
+learning_rate: 0.001  # starting value, tuned first
+batch_size: 64
+max_epochs: 20
+patience: 3  # stop after this many epochs without a better validation loss
+num_workers: 4  # processes reading patches from disk in parallel

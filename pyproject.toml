@@ -1,0 +1,75 @@
+[project]
+name = "pcam-robustness"
+version = "0.1.0"
+description = "Detecting breast cancer metastases in PCam lymph node patches and testing robustness to image variation."
+readme = "README.md"
+authors = [
+    { name = "RohanCastillo", email = "rohanskastillo@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "h5py>=3.16.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyyaml>=6.0.5",
+    "scikit-image>=0.26.0",
+    "scikit-learn>=1.10.0",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+# E/W style, F pyflakes, I import order, N naming, UP modern syntax,
+# B likely bugs, D docstrings, ANN type hints, NPY NumPy.
+select = ["E", "W", "F", "I", "N", "UP", "B", "D", "ANN", "NPY"]
+# Constructor arguments are documented in the class docstring (Google style),
+# and dunder methods such as __len__ need no docstring.
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Notebook cells and tests do not need docstrings or annotations.
+"*.ipynb" = ["D", "ANN"]
+"tests/*" = ["D", "ANN"]
+
+[tool.mypy]
+python_version = "3.13"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+# CPU-only PyTorch for the Chromebook: the default Linux build bundles several
+# GB of GPU libraries. Amarel needs a CUDA build (set up with the first job).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "mypy>=2.5.0",
+    "nbclient>=0.11.0",
+    "pandas-stubs>=3.1.2.261202",
+    "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261217",
+]
+
+# h5py, scikit-learn, and scikit-image ship without type information.
+[[tool.mypy.overrides]]
+module = ["h5py", "h5py.*", "sklearn.*", "skimage.*"]
+ignore_missing_imports = true
