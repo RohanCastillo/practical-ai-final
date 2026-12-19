@@ -18,11 +18,32 @@ def select_device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+def random_orientation(images: torch.Tensor) -> torch.Tensor:
+    """Give each patch a random one of its 8 orientations.
+
+    The 8 are 4 rotations by 90 degrees, each with or without a mirror flip.
+    Tissue has no natural "up", so the label does not change.
+
+    Args:
+        images: Batch of patches, shape (patches, 3, 96, 96).
+
+    Returns:
+        The reoriented patches, same shape.
+    """
+    patch_count = len(images)
+    flipped = torch.rand(patch_count) < 0.5
+    images = torch.where(flipped[:, None, None, None], images.flip(-1), images)
+    rotations = torch.stack([images.rot90(turns, dims=(2, 3)) for turns in range(4)])
+    turns = torch.randint(0, 4, (patch_count,))
+    return rotations[turns, torch.arange(patch_count)]
+
+
 def run_epoch(
     model: nn.Module,
     loader: DataLoader,
     device: torch.device,
     optimizer: torch.optim.Optimizer | None = None,
+    augment: bool = False,
 ) -> float:
     """Run one pass over a loader, training only if an optimizer is given.
 
@@ -31,6 +52,7 @@ def run_epoch(
         loader: Batches of (images, labels).
         device: Where to run the model.
         optimizer: Updates the weights; None to only measure the loss.
+        augment: Give each patch a random orientation first (training only).
 
     Returns:
         Mean binary cross-entropy loss per patch.
@@ -40,6 +62,8 @@ def run_epoch(
     total_loss = 0.0
     with torch.set_grad_enabled(optimizer is not None):
         for images, labels in loader:
+            if augment:
+                images = random_orientation(images)
             loss = loss_function(model(images.to(device)), labels.to(device))
             if optimizer is not None:
                 optimizer.zero_grad()
@@ -81,7 +105,9 @@ def train_cnn(
     history: list[dict] = []
     best_state, best_loss, best_epoch = None, float("inf"), 0
     for epoch in range(1, config["max_epochs"] + 1):
-        train_loss = run_epoch(model, train_loader, device, optimizer)
+        train_loss = run_epoch(
+            model, train_loader, device, optimizer, augment=config["augment"]
+        )
         valid_loss = run_epoch(model, valid_loader, device)
         history.append(
             {"epoch": epoch, "train_loss": train_loss, "valid_loss": valid_loss}
