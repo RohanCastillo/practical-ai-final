@@ -6,6 +6,6 @@ dropout: 0.3  # kept: 0.5 and 0.7 made no clear difference
 learning_rate: 0.0003  # chosen by the learning-rate sweep (lowest validation loss)
 batch_size: 64
 max_epochs: 20
-patience: 3  # stop after this many epochs without a better validation loss
-augment: false  # true: random flip/rotation of each training patch
+patience: 5  # stop after this many epochs without a better validation loss
+augment: true  # random flip/rotation of each training patch; beat 3 unaugmented seeds
 num_workers: 4  # processes reading patches from disk in parallel
