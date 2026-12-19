@@ -14,18 +14,8 @@ import torch
 import yaml
 from torch.utils.data import DataLoader
 
-from pcam_robustness.data import (
-    MODELS_DIR,
-    RAW_DATA_DIR,
-    download_file,
-    draw_subset,
-    file_name,
-    first_copies,
-    load_config,
-    load_labels,
-    load_metadata,
-)
-from pcam_robustness.dataset import PCamDataset
+from pcam_robustness.data import MODELS_DIR, load_config
+from pcam_robustness.dataset import PCamDataset, load_split
 from pcam_robustness.evaluate import evaluate_scores, save_results
 from pcam_robustness.model import predict_probabilities
 from pcam_robustness.training import select_device, train_cnn
@@ -56,30 +46,6 @@ def parse_arguments() -> argparse.Namespace:
         help="override a configs/cnn.yaml setting, e.g. dropout=0.5",
     )
     return parser.parse_args()
-
-
-def load_split(
-    split: str, patch_count: int, seed: int, limit: int | None = None
-) -> PCamDataset:
-    """Download a split if needed and build its dataset without repeated patches.
-
-    Args:
-        split: "train" or "valid".
-        patch_count: Seeded subset size; 0 keeps every patch.
-        seed: Seed for the subset.
-        limit: Keep only the first this many patches (quick runs).
-
-    Returns:
-        The split's dataset.
-    """
-    for part in ["x", "y", "meta"]:
-        download_file(split, part)
-    indices = first_copies(load_metadata(split))
-    if patch_count:
-        indices = draw_subset(indices, patch_count, seed)
-    indices = indices[:limit]
-    images_path = RAW_DATA_DIR / file_name(split, "x")
-    return PCamDataset(images_path, load_labels(split), indices)
 
 
 def score(model: torch.nn.Module, dataset: PCamDataset, config: dict) -> dict:

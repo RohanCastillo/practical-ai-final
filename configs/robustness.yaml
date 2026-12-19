@@ -1,0 +1,11 @@
+# Robustness tests: severity levels for each image change. Each list includes
+# the no-change level (0, 1.0, 0, .inf). Every model sees the same patches,
+# noise, and levels. Starting values; confirm them before the real run.
+hue_shift_degrees: [-40, -20, -10, 0, 10, 20, 40]
+saturation_scale: [0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+blur_sigma_pixels: [0, 0.5, 1, 1.5, 2, 3]
+noise_snr_db: [.inf, 30, 25, 20, 15, 10]
+false_positive_rate: 0.05  # sets each model's fixed threshold on clean validation
+noise_seed: 0
+batch_size: 256  # fixed, so the noise is identical for every model
+num_workers: 4

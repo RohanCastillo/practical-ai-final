@@ -43,6 +43,27 @@ def sensitivity_at_false_positive_rate(
     return float(true_positive_rate[rates <= false_positive_rate].max())
 
 
+def threshold_at_false_positive_rate(
+    labels: np.ndarray, scores: np.ndarray, false_positive_rate: float
+) -> float:
+    """Threshold that finds the most tumors without exceeding a false-positive rate.
+
+    Choose it on clean validation patches, then keep it fixed for changed
+    images and for the test set.
+
+    Args:
+        labels: 1 for tumor, 0 otherwise.
+        scores: One score per patch; higher means more likely tumor.
+        false_positive_rate: Largest allowed share of normal patches flagged.
+
+    Returns:
+        The score at or above which a patch is called tumor.
+    """
+    rates, true_positive_rate, thresholds = roc_curve(labels, scores)
+    allowed = rates <= false_positive_rate
+    return float(thresholds[allowed][np.argmax(true_positive_rate[allowed])])
+
+
 def evaluate_scores(labels: np.ndarray, scores: np.ndarray, threshold: float) -> dict:
     """Compute ranking and thresholded metrics for one split.
 

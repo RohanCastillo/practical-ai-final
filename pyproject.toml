@@ -71,5 +71,5 @@ dev = [
 
 # h5py, scikit-learn, and scikit-image ship without type information.
 [[tool.mypy.overrides]]
-module = ["h5py", "h5py.*", "sklearn.*", "skimage.*"]
+module = ["h5py", "h5py.*", "sklearn.*", "skimage.*", "torchvision.*"]
 ignore_missing_imports = true

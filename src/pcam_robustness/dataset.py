@@ -7,6 +7,16 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from pcam_robustness.data import (
+    RAW_DATA_DIR,
+    download_file,
+    draw_subset,
+    file_name,
+    first_copies,
+    load_labels,
+    load_metadata,
+)
+
 
 class PCamDataset(Dataset):
     """PCam patches as float tensors in [0, 1], shape (3, 96, 96), with labels.
@@ -37,3 +47,27 @@ class PCamDataset(Dataset):
         pixels = torch.from_numpy(self.images_file["x"][self.indices[position]])
         image = pixels.permute(2, 0, 1).float() / 255
         return image, self.labels[position]
+
+
+def load_split(
+    split: str, patch_count: int, seed: int, limit: int | None = None
+) -> PCamDataset:
+    """Download a split if needed and build its dataset without repeated patches.
+
+    Args:
+        split: "train", "valid", or "test".
+        patch_count: Seeded subset size; 0 keeps every patch.
+        seed: Seed for the subset.
+        limit: Keep only the first this many patches (quick runs).
+
+    Returns:
+        The split's dataset.
+    """
+    for part in ["x", "y", "meta"]:
+        download_file(split, part)
+    indices = first_copies(load_metadata(split))
+    if patch_count:
+        indices = draw_subset(indices, patch_count, seed)
+    indices = indices[:limit]
+    images_path = RAW_DATA_DIR / file_name(split, "x")
+    return PCamDataset(images_path, load_labels(split), indices)

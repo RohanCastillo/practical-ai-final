@@ -1,5 +1,7 @@
 """CNN that scores PCam patches, and inference with a trained model."""
 
+from collections.abc import Callable
+
 import numpy as np
 import torch
 from torch import nn
@@ -51,7 +53,10 @@ class TumorCNN(nn.Module):
 
 
 def predict_probabilities(
-    model: nn.Module, loader: DataLoader, device: torch.device
+    model: nn.Module,
+    loader: DataLoader,
+    device: torch.device,
+    change: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> np.ndarray:
     """Tumor probability for every patch in a loader, in loader order.
 
@@ -59,6 +64,8 @@ def predict_probabilities(
         model: Trained model.
         loader: Batches of (images, labels); labels are ignored.
         device: Where to run the model.
+        change: Optional image change applied to each batch first (on CPU,
+            so random noise is the same on every machine).
 
     Returns:
         One probability per patch.
@@ -66,6 +73,9 @@ def predict_probabilities(
     model.eval()
     with torch.no_grad():
         batches = [
-            torch.sigmoid(model(images.to(device))).cpu() for images, _ in loader
+            torch.sigmoid(
+                model((change(images) if change else images).to(device))
+            ).cpu()
+            for images, _ in loader
         ]
     return torch.cat(batches).numpy()
