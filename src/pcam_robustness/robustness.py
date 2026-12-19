@@ -26,6 +26,8 @@ def shift_hue(images: torch.Tensor, hue_shift_degrees: float) -> torch.Tensor:
     Returns:
         The shifted patches.
     """
+    if hue_shift_degrees == 0:  # skip the color round trip's rounding errors
+        return images
     return image_functions.adjust_hue(images, hue_shift_degrees / 360)
 
 
