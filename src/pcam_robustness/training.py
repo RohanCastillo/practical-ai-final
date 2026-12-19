@@ -43,16 +43,16 @@ def run_epoch(
     loader: DataLoader,
     device: torch.device,
     optimizer: torch.optim.Optimizer | None = None,
-    augment: bool = False,
 ) -> float:
     """Run one pass over a loader, training only if an optimizer is given.
+
+    Training passes give each patch a random orientation first.
 
     Args:
         model: The model.
         loader: Batches of (images, labels).
         device: Where to run the model.
         optimizer: Updates the weights; None to only measure the loss.
-        augment: Give each patch a random orientation first (training only).
 
     Returns:
         Mean binary cross-entropy loss per patch.
@@ -62,7 +62,7 @@ def run_epoch(
     total_loss = 0.0
     with torch.set_grad_enabled(optimizer is not None):
         for images, labels in loader:
-            if augment:
+            if optimizer is not None:
                 images = random_orientation(images)
             loss = loss_function(model(images.to(device)), labels.to(device))
             if optimizer is not None:
@@ -91,7 +91,7 @@ def train_cnn(
     """
     torch.manual_seed(config["seed"])
     model = TumorCNN(
-        config["conv_channels"], config["dropout"], config["batch_norm"]
+        config["conv_channels"], config["dropout"], config["convs_per_block"]
     ).to(device)
     train_loader = DataLoader(
         train_data,
@@ -107,9 +107,7 @@ def train_cnn(
     history: list[dict] = []
     best_state, best_loss, best_epoch = None, float("inf"), 0
     for epoch in range(1, config["max_epochs"] + 1):
-        train_loss = run_epoch(
-            model, train_loader, device, optimizer, augment=config["augment"]
-        )
+        train_loss = run_epoch(model, train_loader, device, optimizer)
         valid_loss = run_epoch(model, valid_loader, device)
         history.append(
             {"epoch": epoch, "train_loss": train_loss, "valid_loss": valid_loss}

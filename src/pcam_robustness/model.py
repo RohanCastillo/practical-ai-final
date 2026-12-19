@@ -13,32 +13,33 @@ PATCH_SIDE_PIXELS = 96
 class TumorCNN(nn.Module):
     """Convolutional network that outputs one tumor logit per patch.
 
-    Each conv layer is a 3x3 convolution, optional batch normalization, ReLU,
-    and 2x2 max pooling, which halves the image side. Dropout comes before the
-    single output layer.
+    Each block is one or more (3x3 convolution, batch normalization, ReLU)
+    steps, then 2x2 max pooling, which halves the image side. Dropout comes
+    before the single output layer.
 
     Args:
-        conv_channels: Filters in each conv layer, e.g. [32, 64, 128].
+        conv_channels: Filters in each block, e.g. [32, 64, 128].
         dropout: Share of features dropped during training.
-        batch_norm: Normalize each conv layer's outputs before the ReLU.
+        convs_per_block: Convolutions in each block before the pooling.
     """
 
     def __init__(
-        self, conv_channels: list[int], dropout: float, batch_norm: bool = False
+        self, conv_channels: list[int], dropout: float, convs_per_block: int = 1
     ) -> None:
         super().__init__()
         layers: list[nn.Module] = []
         in_channels = 3
         for out_channels in conv_channels:
-            # Batch norm subtracts the mean and adds its own shift, so the conv
-            # bias would be redundant.
-            layers.append(
-                nn.Conv2d(in_channels, out_channels, 3, padding=1, bias=not batch_norm)
-            )
-            if batch_norm:
-                layers.append(nn.BatchNorm2d(out_channels))
-            layers += [nn.ReLU(), nn.MaxPool2d(2)]
-            in_channels = out_channels
+            for _ in range(convs_per_block):
+                # Batch norm subtracts the mean and adds its own shift, so the
+                # conv bias would be redundant.
+                layers += [
+                    nn.Conv2d(in_channels, out_channels, 3, padding=1, bias=False),
+                    nn.BatchNorm2d(out_channels),
+                    nn.ReLU(),
+                ]
+                in_channels = out_channels
+            layers.append(nn.MaxPool2d(2))
         self.features = nn.Sequential(*layers)
         side_pixels = PATCH_SIDE_PIXELS // 2 ** len(conv_channels)
         self.classifier = nn.Sequential(
