@@ -87,11 +87,8 @@ def train_cnn(
             {"epoch": epoch, "train_loss": train_loss, "valid_loss": valid_loss}
         )
         if valid_loss < best_loss:
-            best_state, best_loss, best_epoch = (
-                copy.deepcopy(model.state_dict()),
-                valid_loss,
-                epoch,
-            )
+            best_loss, best_epoch = valid_loss, epoch
+            best_state = copy.deepcopy(model.state_dict())
         elif epoch - best_epoch >= config["patience"]:
             break
     model.load_state_dict(best_state)  # type: ignore[arg-type]

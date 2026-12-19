@@ -9,7 +9,8 @@ import torch
 from captum.attr import IntegratedGradients
 from torch import nn
 
-CENTER = slice(32, 64)
+from pcam_robustness.image_stats import CENTER
+
 CENTER_AREA_SHARE = 32**2 / 96**2  # share expected if attribution were uniform
 
 

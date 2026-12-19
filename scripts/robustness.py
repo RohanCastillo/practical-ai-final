@@ -15,7 +15,7 @@ import yaml
 from torch.utils.data import DataLoader
 
 from pcam_robustness.data import MODELS_DIR, RESULTS_DIR, load_config
-from pcam_robustness.dataset import PCamDataset, load_split
+from pcam_robustness.dataset import load_split
 from pcam_robustness.evaluate import save_results, threshold_at_false_positive_rate
 from pcam_robustness.model import TumorCNN, predict_probabilities
 from pcam_robustness.robustness import CHANGES, robustness_scores
@@ -63,43 +63,45 @@ def main() -> None:
     config = load_config("robustness")
     data_seed = load_config("data")["seed"]
     limit = QUICK_PATCHES if arguments.quick else None
-    datasets = {
-        split: load_split(split, 0, data_seed, limit)
-        for split in {"valid", arguments.split}
+    valid_data = load_split("valid", 0, data_seed, limit)
+    scored_data = (
+        valid_data
+        if arguments.split == "valid"
+        else load_split(arguments.split, 0, data_seed, limit)
+    )
+    loader_settings = {
+        "batch_size": config["batch_size"],
+        "num_workers": config["num_workers"],
     }
-
-    def loader(dataset: PCamDataset) -> DataLoader:
-        return DataLoader(
-            dataset, config["batch_size"], num_workers=config["num_workers"]
-        )
-
+    valid_loader = DataLoader(valid_data, **loader_settings)
+    scored_loader = DataLoader(scored_data, **loader_settings)
     device = select_device()
     thresholds, rows = {}, []
     for run_name in arguments.models:
         model = load_model(run_name, device)
-        valid_data = datasets["valid"]
-        clean = predict_probabilities(model, loader(valid_data), device)
-        thresholds[run_name] = threshold_at_false_positive_rate(
+        # Threshold fixed on clean validation patches, as in deployment.
+        clean = predict_probabilities(model, valid_loader, device)
+        threshold = threshold_at_false_positive_rate(
             valid_data.labels.numpy(), clean, config["false_positive_rate"]
         )
+        thresholds[run_name] = threshold
         for change_name in CHANGES:
-            rows += [
-                {"model": run_name, **row}
-                for row in robustness_scores(
-                    model,
-                    loader(datasets[arguments.split]),
-                    change_name,
-                    config[change_name],
-                    thresholds[run_name],
-                    config["noise_seed"],
-                )
-            ]
-            print(rows[-1], flush=True)
+            levels = config[change_name]
+            scores = robustness_scores(
+                model,
+                scored_loader,
+                change_name,
+                levels,
+                threshold,
+                config["noise_seed"],
+            )
+            rows += [{"model": run_name, **row} for row in scores]
+            print(f"{run_name}: {change_name} done", flush=True)
     run_config = {
         **config,
         "models": arguments.models,
         "split": arguments.split,
-        "patches": len(datasets[arguments.split]),
+        "patches": len(scored_data),
         "data_seed": data_seed,
         "thresholds": thresholds,
     }

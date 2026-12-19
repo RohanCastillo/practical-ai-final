@@ -5,7 +5,6 @@ one images file ("x") and one labels file ("y") per split, plus a metadata CSV.
 """
 
 import gzip
-import io
 import shutil
 import urllib.request
 from pathlib import Path
@@ -27,13 +26,9 @@ ZENODO_URL = "https://zenodo.org/api/records/2546921/files/{name}/content"
 TIMEOUT_SECONDS = 60  # raise instead of hanging if the connection stalls
 SPLITS = ["train", "valid", "test"]
 
-# Layout of PCam's image files, checked against h5py on the validation file:
-# chunks of 32 patches in order, with fixed-size index nodes between some.
-CHUNK_SHAPE = (32, 96, 96, 3)  # patches, height, width, RGB
-CHUNK_BYTES = 32 * 96 * 96 * 3
-INDEX_SIGNATURE = b"TREE\x01"
-INDEX_BYTES = 3656
-HEADER_BYTES = 4096  # the first index node starts within these bytes
+# Seeded training subset for CPU work (the full training images are 7 GB).
+SUBSET_INDICES_PATH = PROCESSED_DATA_DIR / "train_subset_indices.csv"
+SUBSET_IMAGES_PATH = PROCESSED_DATA_DIR / "train_subset_x.h5"
 
 
 def file_name(split: str, part: str) -> str:
@@ -109,52 +104,6 @@ def load_metadata(split: str, folder: Path = RAW_DATA_DIR) -> pd.DataFrame:
     return pd.read_csv(folder / file_name(split, "meta"))
 
 
-def take_patches(stream: io.BufferedIOBase, indices: np.ndarray) -> np.ndarray:
-    """Read a PCam images file once, front to back, keeping only some patches.
-
-    One pass means the 7 GB training file can be read while it downloads,
-    without saving it.
-
-    Args:
-        stream: The uncompressed images file, read from the start.
-        indices: Patch numbers to keep, sorted and without repeats.
-
-    Returns:
-        The kept patches, shape (len(indices), 96, 96, 3), in index order.
-    """
-    chunk_numbers, positions = np.divmod(indices, CHUNK_SHAPE[0])
-    data = stream.read(HEADER_BYTES)
-    data = data[data.index(INDEX_SIGNATURE) :]
-    kept = []
-    for chunk_number in range(chunk_numbers[-1] + 1):
-        data += stream.read(CHUNK_BYTES + INDEX_BYTES - len(data))
-        while data.startswith(INDEX_SIGNATURE):
-            data = data[INDEX_BYTES:] + stream.read(INDEX_BYTES)
-        chunk = np.frombuffer(data[:CHUNK_BYTES], np.uint8).reshape(CHUNK_SHAPE)
-        kept.append(chunk[positions[chunk_numbers == chunk_number]])
-        data = data[CHUNK_BYTES:]
-    return np.concatenate(kept)
-
-
-def download_patches(split: str, indices: np.ndarray, output_path: Path) -> None:
-    """Stream a split's compressed images from Zenodo and save only some patches.
-
-    Args:
-        split: "train", "valid", or "test".
-        indices: Patch numbers to keep, sorted and without repeats.
-        output_path: HDF5 file to write, with the patches in an "x" dataset.
-    """
-    url = ZENODO_URL.format(name=f"{file_name(split, 'x')}.gz")
-    with (
-        urllib.request.urlopen(url, timeout=TIMEOUT_SECONDS) as response,
-        gzip.GzipFile(fileobj=response) as stream,
-    ):
-        patches = take_patches(stream, indices)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with h5py.File(output_path, "w") as output:
-        output.create_dataset("x", data=patches, chunks=CHUNK_SHAPE)
-
-
 def first_copies(metadata: pd.DataFrame) -> np.ndarray:
     """Row numbers of the first patch at each slide position.
 
@@ -183,6 +132,26 @@ def draw_subset(candidates: np.ndarray, size: int, seed: int) -> np.ndarray:
     """
     generator = np.random.default_rng(seed)
     return np.sort(generator.choice(candidates, size, replace=False))
+
+
+def make_train_subset(size: int, seed: int) -> None:
+    """Save a seeded subset of the training patches, without repeats.
+
+    Needs the full training images in data/raw, so it runs on Amarel
+    (scripts/make_subset.slurm); then copy data/processed/ to the Chromebook.
+
+    Args:
+        size: Number of patches to keep.
+        seed: Random seed for the draw.
+    """
+    indices = draw_subset(first_copies(load_metadata("train")), size, seed)
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"index": indices}).to_csv(SUBSET_INDICES_PATH, index=False)
+    with (
+        h5py.File(RAW_DATA_DIR / file_name("train", "x")) as source,
+        h5py.File(SUBSET_IMAGES_PATH, "w") as target,
+    ):
+        target.create_dataset("x", data=source["x"][indices], chunks=(32, 96, 96, 3))
 
 
 def load_config(name: str) -> dict:

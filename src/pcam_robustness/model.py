@@ -71,11 +71,10 @@ def predict_probabilities(
         One probability per patch.
     """
     model.eval()
+    probabilities = []
     with torch.no_grad():
-        batches = [
-            torch.sigmoid(
-                model((change(images) if change else images).to(device))
-            ).cpu()
-            for images, _ in loader
-        ]
-    return torch.cat(batches).numpy()
+        for images, _ in loader:
+            if change is not None:
+                images = change(images)
+            probabilities.append(torch.sigmoid(model(images.to(device))).cpu())
+    return torch.cat(probabilities).numpy()

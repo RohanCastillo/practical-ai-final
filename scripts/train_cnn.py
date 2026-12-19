@@ -103,13 +103,10 @@ def main() -> None:
         "threshold": 0.5,
     }
     save_results(arguments.run_name, run_config, {**metrics, "history": history})
+    valid = metrics["valid"]
     print(
-        "valid:",
-        {
-            key: value
-            for key, value in metrics["valid"].items()
-            if not isinstance(value, list)
-        },
+        f"valid: ROC-AUC {valid['roc_auc']:.3f}, "
+        f"sensitivity at 5% FPR {valid['sensitivity_at_5%_fpr']:.3f}"
     )
 
 
