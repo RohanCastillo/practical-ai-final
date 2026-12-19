@@ -51,7 +51,11 @@ def load_model(run_name: str, device: torch.device) -> TumorCNN:
     """
     results = yaml.safe_load((RESULTS_DIR / f"{run_name}.yaml").read_text())
     settings = results["config"]["model"]
-    model = TumorCNN(settings["conv_channels"], settings["dropout"])
+    model = TumorCNN(
+        settings["conv_channels"],
+        settings["dropout"],
+        settings.get("batch_norm", False),  # runs saved before the option had none
+    )
     weights = torch.load(MODELS_DIR / f"{run_name}.pt", map_location=device)
     model.load_state_dict(weights)
     return model.to(device)

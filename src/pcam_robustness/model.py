@@ -13,24 +13,31 @@ PATCH_SIDE_PIXELS = 96
 class TumorCNN(nn.Module):
     """Convolutional network that outputs one tumor logit per patch.
 
-    Each conv layer is a 3x3 convolution, ReLU, and 2x2 max pooling, which
-    halves the image side. Dropout comes before the single output layer.
+    Each conv layer is a 3x3 convolution, optional batch normalization, ReLU,
+    and 2x2 max pooling, which halves the image side. Dropout comes before the
+    single output layer.
 
     Args:
         conv_channels: Filters in each conv layer, e.g. [32, 64, 128].
         dropout: Share of features dropped during training.
+        batch_norm: Normalize each conv layer's outputs before the ReLU.
     """
 
-    def __init__(self, conv_channels: list[int], dropout: float) -> None:
+    def __init__(
+        self, conv_channels: list[int], dropout: float, batch_norm: bool = False
+    ) -> None:
         super().__init__()
         layers: list[nn.Module] = []
         in_channels = 3
         for out_channels in conv_channels:
-            layers += [
-                nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),
-                nn.ReLU(),
-                nn.MaxPool2d(2),
-            ]
+            # Batch norm subtracts the mean and adds its own shift, so the conv
+            # bias would be redundant.
+            layers.append(
+                nn.Conv2d(in_channels, out_channels, 3, padding=1, bias=not batch_norm)
+            )
+            if batch_norm:
+                layers.append(nn.BatchNorm2d(out_channels))
+            layers += [nn.ReLU(), nn.MaxPool2d(2)]
             in_channels = out_channels
         self.features = nn.Sequential(*layers)
         side_pixels = PATCH_SIDE_PIXELS // 2 ** len(conv_channels)
