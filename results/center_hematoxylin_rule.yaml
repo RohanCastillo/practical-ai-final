@@ -1,0 +1,37 @@
+run: center_hematoxylin_rule
+config:
+  data:
+    seed: 42
+    train_subset_size: 20000
+    batch_size: 256
+  score: mean hematoxylin density in the center 32x32
+  threshold: maximizes sensitivity + specificity on the training subset
+metrics:
+  train subset:
+    accuracy: 0.5413
+    roc_auc: 0.5230052553900911
+    sensitivity_at_1%_fpr: 0.0007413814407512665
+    sensitivity_at_5%_fpr: 0.009143704435932288
+    sensitivity_at_10%_fpr: 0.029161003336216483
+    threshold: 0.013488107317746006
+    confusion_matrix:
+    - - 3611
+      - 8296
+    - - 878
+      - 7215
+    false_positives: 8296
+    misses: 878
+  valid:
+    accuracy: 0.5884089938807457
+    roc_auc: 0.5565171020333899
+    sensitivity_at_1%_fpr: 0.00017061934823408976
+    sensitivity_at_5%_fpr: 0.006142296536427231
+    sensitivity_at_10%_fpr: 0.02294830233748507
+    threshold: 0.013488107317746006
+    confusion_matrix:
+    - - 5342
+      - 11044
+    - - 525
+      - 11197
+    false_positives: 11044
+    misses: 525
