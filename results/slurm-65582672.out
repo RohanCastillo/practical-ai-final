@@ -1,0 +1,60 @@
+Sat Dec 19 21:22:57 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.126.09             Driver Version: 580.126.09     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-PCIE-40GB          On  |   00000000:17:00.0 Off |                    0 |
+| N/A   33C    P0             49W /  250W |     613MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA A100-PCIE-40GB          On  |   00000000:31:00.0 Off |                    0 |
+| N/A   69C    P0            261W /  250W |     469MiB /  40960MiB |     92%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA A100-PCIE-40GB          On  |   00000000:B1:00.0 Off |                    0 |
+| N/A   30C    P0             37W /  250W |       0MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   3  NVIDIA A100-PCIE-40GB          On  |   00000000:CA:00.0 Off |                    0 |
+| N/A   62C    P0            230W /  250W |   31379MiB /  40960MiB |    100%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A         1152655      C   python                                  604MiB |
+|    1   N/A  N/A          964334      C   gmx                                     460MiB |
+|    3   N/A  N/A         1152655      C   python                                  418MiB |
+|    3   N/A  N/A         1153284      C   ...8/BindCraft2/.venv/bin/python      30946MiB |
++-----------------------------------------------------------------------------------------+
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 137ms
+Installed 1 package in 14ms
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.3430488398483974, 'valid_loss': 0.3284832535859479, 'learning_rate': 0.0003}
+{'epoch': 2, 'train_loss': 0.2426814749730798, 'valid_loss': 0.33053009041312137, 'learning_rate': 0.0003}
+{'epoch': 3, 'train_loss': 0.2030668720828037, 'valid_loss': 0.3608516211256595, 'learning_rate': 0.0003}
+{'epoch': 4, 'train_loss': 0.18732734900937298, 'valid_loss': 0.426062441421841, 'learning_rate': 0.0003}
+{'epoch': 5, 'train_loss': 0.16261964014921057, 'valid_loss': 0.32611966612363785, 'learning_rate': 0.00015}
+{'epoch': 6, 'train_loss': 0.1562967229738023, 'valid_loss': 0.3036286364930681, 'learning_rate': 0.00015}
+{'epoch': 7, 'train_loss': 0.14971875094087497, 'valid_loss': 0.31096275616662505, 'learning_rate': 0.00015}
+{'epoch': 8, 'train_loss': 0.14457943951132143, 'valid_loss': 0.32889887669338547, 'learning_rate': 0.00015}
+{'epoch': 9, 'train_loss': 0.1421346934263752, 'valid_loss': 0.26542357570062713, 'learning_rate': 0.00015}
+{'epoch': 10, 'train_loss': 0.13829167298180065, 'valid_loss': 0.31807318739502904, 'learning_rate': 0.00015}
+{'epoch': 11, 'train_loss': 0.13487466669184717, 'valid_loss': 0.3903647351565225, 'learning_rate': 0.00015}
+{'epoch': 12, 'train_loss': 0.13173203470771663, 'valid_loss': 0.3917192380620352, 'learning_rate': 0.00015}
+{'epoch': 13, 'train_loss': 0.1201539160724428, 'valid_loss': 0.2567915903422645, 'learning_rate': 7.5e-05}
+{'epoch': 14, 'train_loss': 0.11907571533460343, 'valid_loss': 0.28554341596526983, 'learning_rate': 7.5e-05}
+{'epoch': 15, 'train_loss': 0.11599192818563024, 'valid_loss': 0.385484148127028, 'learning_rate': 7.5e-05}
+{'epoch': 16, 'train_loss': 0.11513473688026908, 'valid_loss': 0.35266355299688396, 'learning_rate': 7.5e-05}
+{'epoch': 17, 'train_loss': 0.10874577067503606, 'valid_loss': 0.28492744821088656, 'learning_rate': 3.75e-05}
+{'epoch': 18, 'train_loss': 0.10775550280150131, 'valid_loss': 0.2873445114302944, 'learning_rate': 3.75e-05}
+valid: ROC-AUC 0.965, sensitivity at 5% FPR 0.865

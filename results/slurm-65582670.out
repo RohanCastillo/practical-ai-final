@@ -1,0 +1,50 @@
+Sat Dec 19 21:21:27 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.126.09             Driver Version: 580.126.09     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    On  |   00000000:3D:00.0 Off |                    0 |
+| N/A   44C    P0            106W /  350W |     623MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA L40S                    On  |   00000000:63:00.0 Off |                    0 |
+| N/A   49C    P8             40W /  350W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA L40S                    On  |   00000000:AB:00.0 Off |                    0 |
+| N/A   73C    P0            309W /  350W |   35162MiB /  46068MiB |    100%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A          721153      C   python                                  614MiB |
+|    2   N/A  N/A          721153      C   python                                  428MiB |
+|    2   N/A  N/A          721425      C   ...8/BindCraft2/.venv/bin/python      34720MiB |
++-----------------------------------------------------------------------------------------+
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 59ms
+Installed 1 package in 26ms
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.34720133132047587, 'valid_loss': 0.44713853347754434, 'learning_rate': 0.0003}
+{'epoch': 2, 'train_loss': 0.2322569272341609, 'valid_loss': 0.2753185141777032, 'learning_rate': 0.0003}
+{'epoch': 3, 'train_loss': 0.20024577676070152, 'valid_loss': 0.3680375134926255, 'learning_rate': 0.0003}
+{'epoch': 4, 'train_loss': 0.18594359201008945, 'valid_loss': 0.2707067449146812, 'learning_rate': 0.0003}
+{'epoch': 5, 'train_loss': 0.1755462522925022, 'valid_loss': 0.8742900649166487, 'learning_rate': 0.0003}
+{'epoch': 6, 'train_loss': 0.16620028432231815, 'valid_loss': 0.29892804382772625, 'learning_rate': 0.0003}
+{'epoch': 7, 'train_loss': 0.1593628439179661, 'valid_loss': 0.31577350084076267, 'learning_rate': 0.0003}
+{'epoch': 8, 'train_loss': 0.14057005952087417, 'valid_loss': 0.24977688374925816, 'learning_rate': 0.00015}
+{'epoch': 9, 'train_loss': 0.13635037820036786, 'valid_loss': 0.2802390996857118, 'learning_rate': 0.00015}
+{'epoch': 10, 'train_loss': 0.1318555974614446, 'valid_loss': 0.278985096556, 'learning_rate': 0.00015}
+{'epoch': 11, 'train_loss': 0.1293436709482413, 'valid_loss': 0.2962436473554511, 'learning_rate': 0.00015}
+{'epoch': 12, 'train_loss': 0.12051096334444264, 'valid_loss': 0.3060375153382235, 'learning_rate': 7.5e-05}
+{'epoch': 13, 'train_loss': 0.11844799177981043, 'valid_loss': 0.30153662292041566, 'learning_rate': 7.5e-05}
+valid: ROC-AUC 0.965, sensitivity at 5% FPR 0.849

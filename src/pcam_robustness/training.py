@@ -8,8 +8,8 @@ from torch.utils.data import DataLoader, Dataset
 
 from pcam_robustness.model import TumorCNN
 
-# With lr_schedule "plateau": halve the learning rate after this many epochs
-# without a better validation loss (early stopping waits longer).
+# Halve the learning rate after this many epochs without a better validation
+# loss (early stopping waits longer, so the rate drops before training stops).
 LR_DROP_FACTOR = 0.5
 LR_DROP_PATIENCE_EPOCHS = 2
 
@@ -84,9 +84,8 @@ def train_cnn(
     """Train the CNN and keep the weights from its best validation epoch.
 
     Stops when validation loss has not improved for config["patience"] epochs.
-    AdamW with config["weight_decay"] (0 is plain Adam); with
-    config["lr_schedule"] == "plateau" the learning rate drops when validation
-    loss stalls.
+    The learning rate starts at config["learning_rate"] and is halved whenever
+    validation loss stalls for LR_DROP_PATIENCE_EPOCHS epochs.
 
     Args:
         train_data: Training patches.
@@ -110,17 +109,9 @@ def train_cnn(
     valid_loader = DataLoader(
         valid_data, batch_size=config["batch_size"], num_workers=config["num_workers"]
     )
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=config["learning_rate"],
-        weight_decay=config["weight_decay"],
-    )
-    scheduler = (
-        torch.optim.lr_scheduler.ReduceLROnPlateau(
-            optimizer, factor=LR_DROP_FACTOR, patience=LR_DROP_PATIENCE_EPOCHS
-        )
-        if config["lr_schedule"] == "plateau"
-        else None
+    optimizer = torch.optim.Adam(model.parameters(), lr=config["learning_rate"])
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, factor=LR_DROP_FACTOR, patience=LR_DROP_PATIENCE_EPOCHS
     )
     history: list[dict] = []
     best_state, best_loss, best_epoch = None, float("inf"), 0
@@ -136,8 +127,7 @@ def train_cnn(
                 "learning_rate": learning_rate,
             }
         )
-        if scheduler is not None:
-            scheduler.step(valid_loss)
+        scheduler.step(valid_loss)
         if valid_loss < best_loss:
             best_loss, best_epoch = valid_loss, epoch
             best_state = copy.deepcopy(model.state_dict())

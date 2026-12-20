@@ -1,0 +1,105 @@
+run: plateau_seed_42
+config:
+  model:
+    seed: 42
+    conv_channels:
+    - 32
+    - 64
+    - 128
+    dropout: 0.3
+    learning_rate: 0.0003
+    lr_schedule: plateau
+    weight_decay: 0.0
+    batch_size: 64
+    max_epochs: 20
+    patience: 5
+    num_workers: 4
+  data:
+    seed: 42
+    train_patches: 220027
+    valid_patches: 28108
+    repeats_removed: true
+  device: cuda
+  threshold: 0.5
+metrics:
+  train:
+    accuracy: 0.9561053870661328
+    roc_auc: 0.9897287419708939
+    sensitivity_at_1%_fpr: 0.8758149399104548
+    sensitivity_at_5%_fpr: 0.9554742641695748
+    sensitivity_at_10%_fpr: 0.9750664856312488
+    threshold: 0.5
+    confusion_matrix:
+    - - 126412
+      - 4498
+    - - 5160
+      - 83957
+    false_positives: 4498
+    misses: 5160
+  valid:
+    accuracy: 0.9052938665148712
+    roc_auc: 0.9646173961596548
+    sensitivity_at_1%_fpr: 0.6579935164647671
+    sensitivity_at_5%_fpr: 0.8486606381163624
+    sensitivity_at_10%_fpr: 0.9064152874936018
+    threshold: 0.5
+    confusion_matrix:
+    - - 15681
+      - 705
+    - - 1957
+      - 9765
+    false_positives: 705
+    misses: 1957
+  history:
+  - epoch: 1
+    train_loss: 0.34720133132047587
+    valid_loss: 0.44713853347754434
+    learning_rate: 0.0003
+  - epoch: 2
+    train_loss: 0.2322569272341609
+    valid_loss: 0.2753185141777032
+    learning_rate: 0.0003
+  - epoch: 3
+    train_loss: 0.20024577676070152
+    valid_loss: 0.3680375134926255
+    learning_rate: 0.0003
+  - epoch: 4
+    train_loss: 0.18594359201008945
+    valid_loss: 0.2707067449146812
+    learning_rate: 0.0003
+  - epoch: 5
+    train_loss: 0.1755462522925022
+    valid_loss: 0.8742900649166487
+    learning_rate: 0.0003
+  - epoch: 6
+    train_loss: 0.16620028432231815
+    valid_loss: 0.29892804382772625
+    learning_rate: 0.0003
+  - epoch: 7
+    train_loss: 0.1593628439179661
+    valid_loss: 0.31577350084076267
+    learning_rate: 0.0003
+  - epoch: 8
+    train_loss: 0.14057005952087417
+    valid_loss: 0.24977688374925816
+    learning_rate: 0.00015
+  - epoch: 9
+    train_loss: 0.13635037820036786
+    valid_loss: 0.2802390996857118
+    learning_rate: 0.00015
+  - epoch: 10
+    train_loss: 0.1318555974614446
+    valid_loss: 0.278985096556
+    learning_rate: 0.00015
+  - epoch: 11
+    train_loss: 0.1293436709482413
+    valid_loss: 0.2962436473554511
+    learning_rate: 0.00015
+  - epoch: 12
+    train_loss: 0.12051096334444264
+    valid_loss: 0.3060375153382235
+    learning_rate: 7.5e-05
+  - epoch: 13
+    train_loss: 0.11844799177981043
+    valid_loss: 0.30153662292041566
+    learning_rate: 7.5e-05
