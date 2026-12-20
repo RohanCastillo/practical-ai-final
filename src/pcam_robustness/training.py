@@ -8,6 +8,11 @@ from torch.utils.data import DataLoader, Dataset
 
 from pcam_robustness.model import TumorCNN
 
+# With lr_schedule "plateau": halve the learning rate after this many epochs
+# without a better validation loss (early stopping waits longer).
+LR_DROP_FACTOR = 0.5
+LR_DROP_PATIENCE_EPOCHS = 2
+
 
 def select_device() -> torch.device:
     """Use a GPU when one is available (Amarel), otherwise the CPU.
@@ -79,6 +84,9 @@ def train_cnn(
     """Train the CNN and keep the weights from its best validation epoch.
 
     Stops when validation loss has not improved for config["patience"] epochs.
+    AdamW with config["weight_decay"] (0 is plain Adam); with
+    config["lr_schedule"] == "plateau" the learning rate drops when validation
+    loss stalls.
 
     Args:
         train_data: Training patches.
@@ -87,7 +95,8 @@ def train_cnn(
         device: Where to train.
 
     Returns:
-        The trained model and the loss per epoch on each split.
+        The trained model and, per epoch, the loss on each split and the
+        learning rate used.
     """
     torch.manual_seed(config["seed"])
     model = TumorCNN(config["conv_channels"], config["dropout"]).to(device)
@@ -101,15 +110,34 @@ def train_cnn(
     valid_loader = DataLoader(
         valid_data, batch_size=config["batch_size"], num_workers=config["num_workers"]
     )
-    optimizer = torch.optim.Adam(model.parameters(), lr=config["learning_rate"])
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=config["learning_rate"],
+        weight_decay=config["weight_decay"],
+    )
+    scheduler = (
+        torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, factor=LR_DROP_FACTOR, patience=LR_DROP_PATIENCE_EPOCHS
+        )
+        if config["lr_schedule"] == "plateau"
+        else None
+    )
     history: list[dict] = []
     best_state, best_loss, best_epoch = None, float("inf"), 0
     for epoch in range(1, config["max_epochs"] + 1):
+        learning_rate = optimizer.param_groups[0]["lr"]
         train_loss = run_epoch(model, train_loader, device, optimizer)
         valid_loss = run_epoch(model, valid_loader, device)
         history.append(
-            {"epoch": epoch, "train_loss": train_loss, "valid_loss": valid_loss}
+            {
+                "epoch": epoch,
+                "train_loss": train_loss,
+                "valid_loss": valid_loss,
+                "learning_rate": learning_rate,
+            }
         )
+        if scheduler is not None:
+            scheduler.step(valid_loss)
         if valid_loss < best_loss:
             best_loss, best_epoch = valid_loss, epoch
             best_state = copy.deepcopy(model.state_dict())

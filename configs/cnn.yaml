@@ -6,6 +6,8 @@ seed: 42
 conv_channels: [32, 64, 128]
 dropout: 0.3  # kept: 0.5 and 0.7 made no clear difference
 learning_rate: 0.0003  # chosen by the learning-rate sweep (lowest validation loss)
+lr_schedule: constant  # constant, or plateau: halve it when validation loss stalls
+weight_decay: 0.0  # AdamW weight decay; 0 is plain Adam
 batch_size: 64
 max_epochs: 20
 patience: 5  # stop after this many epochs without a better validation loss
