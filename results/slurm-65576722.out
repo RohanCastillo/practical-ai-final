@@ -1,0 +1,49 @@
+Sat Dec 19 18:45:33 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.126.09             Driver Version: 580.126.09     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    On  |   00000000:3D:00.0 Off |                    0 |
+| N/A   75C    P0            312W /  350W |    1985MiB /  46068MiB |     92%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA L40S                    On  |   00000000:63:00.0 Off |                    0 |
+| N/A   73C    P0            270W /  350W |   38217MiB /  46068MiB |     93%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA L40S                    On  |   00000000:AB:00.0 Off |                    0 |
+| N/A   59C    P8             46W /  350W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A          102093      C   python                                 1976MiB |
+|    1   N/A  N/A          866321      C   /tmp/orbpt_env_rcr78/bin/python       38204MiB |
++-----------------------------------------------------------------------------------------+
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 79ms
+Installed 1 package in 7ms
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.3482092042641492, 'valid_loss': 0.44934800701933936}
+{'epoch': 2, 'train_loss': 0.2314832063617098, 'valid_loss': 0.2967698279732709}
+{'epoch': 3, 'train_loss': 0.19891035894493359, 'valid_loss': 0.30375536917893703}
+{'epoch': 4, 'train_loss': 0.18414218852240066, 'valid_loss': 0.26539185701299395}
+{'epoch': 5, 'train_loss': 0.17282090139145664, 'valid_loss': 0.722957944770753}
+{'epoch': 6, 'train_loss': 0.16371426096910752, 'valid_loss': 0.3467081823965827}
+{'epoch': 7, 'train_loss': 0.15764153300324796, 'valid_loss': 0.2990187823865735}
+{'epoch': 8, 'train_loss': 0.15070839082893983, 'valid_loss': 0.2527408671613199}
+{'epoch': 9, 'train_loss': 0.14637570843054698, 'valid_loss': 0.28118294524115045}
+{'epoch': 10, 'train_loss': 0.14123666520035863, 'valid_loss': 0.25822664407335444}
+{'epoch': 11, 'train_loss': 0.1375103919579768, 'valid_loss': 0.29299822171891043}
+{'epoch': 12, 'train_loss': 0.13411289426985656, 'valid_loss': 0.3108895648012667}
+{'epoch': 13, 'train_loss': 0.13082978124876468, 'valid_loss': 0.28722114291641676}
+valid: ROC-AUC 0.964, sensitivity at 5% FPR 0.851

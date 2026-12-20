@@ -1,0 +1,16 @@
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 35ms
+Installed 1 package in 2ms
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.4045355957007255, 'valid_loss': 0.44258555255472976}
+{'epoch': 2, 'train_loss': 0.34102405045623024, 'valid_loss': 0.3782636118389828}
+{'epoch': 3, 'train_loss': 0.2949764004806996, 'valid_loss': 0.4081149875006534}
+{'epoch': 4, 'train_loss': 0.2659621477249521, 'valid_loss': 0.3233647786215493}
+{'epoch': 5, 'train_loss': 0.2446090626469664, 'valid_loss': 0.32277217502697136}
+{'epoch': 6, 'train_loss': 0.22808797959329938, 'valid_loss': 0.2920063953235442}
+{'epoch': 7, 'train_loss': 0.21762511014235106, 'valid_loss': 0.33665736496524856}
+{'epoch': 8, 'train_loss': 0.2069345772047774, 'valid_loss': 0.3157068350007359}
+{'epoch': 9, 'train_loss': 0.1983623163048445, 'valid_loss': 0.34564078637066514}
+valid: ROC-AUC 0.949, sensitivity at 5% FPR 0.761

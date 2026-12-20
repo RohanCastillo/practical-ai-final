@@ -1,0 +1,6 @@
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 69ms
+Installed 1 package in 24ms
+[2026-12-19T13:29:46.780] error: *** JOB 65563663 ON gpu020 CANCELLED AT 2026-12-19T13:29:46 DUE TO PREEMPTION ***

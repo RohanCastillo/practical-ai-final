@@ -10,14 +10,12 @@ kept fixed. Run from the repository root, for example:
 
 import argparse
 
-import torch
-import yaml
 from torch.utils.data import DataLoader
 
-from pcam_robustness.data import MODELS_DIR, RESULTS_DIR, load_config
+from pcam_robustness.data import load_config
 from pcam_robustness.dataset import load_split
 from pcam_robustness.evaluate import save_results, threshold_at_false_positive_rate
-from pcam_robustness.model import TumorCNN, predict_probabilities
+from pcam_robustness.model import load_model, predict_probabilities
 from pcam_robustness.robustness import CHANGES, robustness_scores
 from pcam_robustness.training import select_device
 
@@ -37,28 +35,6 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument("--quick", action="store_true", help="tiny run to test setup")
     return parser.parse_args()
-
-
-def load_model(run_name: str, device: torch.device) -> TumorCNN:
-    """Rebuild a trained CNN from its saved settings and weights.
-
-    Args:
-        run_name: Name used by scripts/train_cnn.py.
-        device: Where to put the model.
-
-    Returns:
-        The trained model.
-    """
-    results = yaml.safe_load((RESULTS_DIR / f"{run_name}.yaml").read_text())
-    settings = results["config"]["model"]
-    model = TumorCNN(
-        settings["conv_channels"],
-        settings["dropout"],
-        settings.get("convs_per_block", 1),  # runs saved before the option had 1
-    )
-    weights = torch.load(MODELS_DIR / f"{run_name}.pt", map_location=device)
-    model.load_state_dict(weights)
-    return model.to(device)
 
 
 def main() -> None:

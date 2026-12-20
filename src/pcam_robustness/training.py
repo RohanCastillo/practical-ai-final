@@ -90,9 +90,7 @@ def train_cnn(
         The trained model and the loss per epoch on each split.
     """
     torch.manual_seed(config["seed"])
-    model = TumorCNN(
-        config["conv_channels"], config["dropout"], config["convs_per_block"]
-    ).to(device)
+    model = TumorCNN(config["conv_channels"], config["dropout"]).to(device)
     train_loader = DataLoader(
         train_data,
         batch_size=config["batch_size"],

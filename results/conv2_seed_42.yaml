@@ -1,0 +1,91 @@
+run: conv2_seed_42
+config:
+  model:
+    seed: 42
+    conv_channels:
+    - 32
+    - 64
+    - 128
+    convs_per_block: 2
+    dropout: 0.3
+    learning_rate: 0.0003
+    batch_size: 64
+    max_epochs: 20
+    patience: 5
+    num_workers: 4
+  data:
+    seed: 42
+    train_patches: 220027
+    valid_patches: 28108
+    repeats_removed: true
+  device: cuda
+  threshold: 0.5
+metrics:
+  train:
+    accuracy: 0.9553145750294282
+    roc_auc: 0.9885667955969617
+    sensitivity_at_1%_fpr: 0.8709561587575884
+    sensitivity_at_5%_fpr: 0.954116498535633
+    sensitivity_at_10%_fpr: 0.9735516231470988
+    threshold: 0.5
+    confusion_matrix:
+    - - 127070
+      - 3840
+    - - 5992
+      - 83125
+    false_positives: 3840
+    misses: 5992
+  valid:
+    accuracy: 0.9041554005976946
+    roc_auc: 0.9641535736152724
+    sensitivity_at_1%_fpr: 0.6620883808223853
+    sensitivity_at_5%_fpr: 0.8507080702951715
+    sensitivity_at_10%_fpr: 0.9061593584712506
+    threshold: 0.5
+    confusion_matrix:
+    - - 15818
+      - 568
+    - - 2126
+      - 9596
+    false_positives: 568
+    misses: 2126
+  history:
+  - epoch: 1
+    train_loss: 0.3482092042641492
+    valid_loss: 0.44934800701933936
+  - epoch: 2
+    train_loss: 0.2314832063617098
+    valid_loss: 0.2967698279732709
+  - epoch: 3
+    train_loss: 0.19891035894493359
+    valid_loss: 0.30375536917893703
+  - epoch: 4
+    train_loss: 0.18414218852240066
+    valid_loss: 0.26539185701299395
+  - epoch: 5
+    train_loss: 0.17282090139145664
+    valid_loss: 0.722957944770753
+  - epoch: 6
+    train_loss: 0.16371426096910752
+    valid_loss: 0.3467081823965827
+  - epoch: 7
+    train_loss: 0.15764153300324796
+    valid_loss: 0.2990187823865735
+  - epoch: 8
+    train_loss: 0.15070839082893983
+    valid_loss: 0.2527408671613199
+  - epoch: 9
+    train_loss: 0.14637570843054698
+    valid_loss: 0.28118294524115045
+  - epoch: 10
+    train_loss: 0.14123666520035863
+    valid_loss: 0.25822664407335444
+  - epoch: 11
+    train_loss: 0.1375103919579768
+    valid_loss: 0.29299822171891043
+  - epoch: 12
+    train_loss: 0.13411289426985656
+    valid_loss: 0.3108895648012667
+  - epoch: 13
+    train_loss: 0.13082978124876468
+    valid_loss: 0.28722114291641676

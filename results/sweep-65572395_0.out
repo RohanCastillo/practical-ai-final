@@ -1,0 +1,12 @@
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.40483759951699744, 'valid_loss': 0.3996275245710747}
+{'epoch': 2, 'train_loss': 0.342489529921203, 'valid_loss': 0.376236939202913}
+{'epoch': 3, 'train_loss': 0.304316479594766, 'valid_loss': 0.38827059335791403}
+{'epoch': 4, 'train_loss': 0.27514324495017806, 'valid_loss': 0.32074500288921926}
+{'epoch': 5, 'train_loss': 0.2538155726398849, 'valid_loss': 0.3106392758557955}
+{'epoch': 6, 'train_loss': 0.23791068126451329, 'valid_loss': 0.3339208302227111}
+{'epoch': 7, 'train_loss': 0.22626498140297469, 'valid_loss': 0.35210636039707827}
+{'epoch': 8, 'train_loss': 0.21760030529235277, 'valid_loss': 0.3684468137873547}
+{'epoch': 9, 'train_loss': 0.20908216392752774, 'valid_loss': 0.34175303822240943}
+{'epoch': 10, 'train_loss': 0.20317017999187084, 'valid_loss': 0.3335760314501552}
+valid: ROC-AUC 0.941, sensitivity at 5% FPR 0.725

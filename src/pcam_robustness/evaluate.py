@@ -1,6 +1,7 @@
 """Score tumor predictions and save each run's settings and metrics."""
 
 import numpy as np
+import pandas as pd
 import yaml
 from sklearn.metrics import confusion_matrix, roc_auc_score, roc_curve
 
@@ -108,3 +109,59 @@ def save_results(run_name: str, config: dict, metrics: dict) -> None:
     (RESULTS_DIR / f"{run_name}.yaml").write_text(
         yaml.safe_dump(results, sort_keys=False)
     )
+
+
+def load_results(run_name: str) -> dict:
+    """Read a run's settings and metrics from results/<run_name>.yaml.
+
+    Args:
+        run_name: Name of the run, e.g. "conv2_seed_42".
+
+    Returns:
+        The run, config, and metrics saved by save_results.
+    """
+    return yaml.safe_load((RESULTS_DIR / f"{run_name}.yaml").read_text())
+
+
+def summarize_run(run_name: str) -> dict:
+    """Key validation results of one CNN training run.
+
+    Args:
+        run_name: Name of the run, e.g. "conv2_seed_42".
+
+    Returns:
+        The run name, best epoch, its validation loss, train and validation
+        ROC-AUC, and validation sensitivity at a 5% false-positive rate.
+    """
+    metrics = load_results(run_name)["metrics"]
+    best = min(metrics["history"], key=lambda row: row["valid_loss"])
+    return {
+        "run": run_name,
+        "best epoch": best["epoch"],
+        "valid loss": best["valid_loss"],
+        "train ROC-AUC": metrics["train"]["roc_auc"],
+        "valid ROC-AUC": metrics["valid"]["roc_auc"],
+        "sensitivity at 5% FPR": metrics["valid"]["sensitivity_at_5%_fpr"],
+    }
+
+
+def summarize_runs(groups: dict[str, list[str]]) -> pd.DataFrame:
+    """Mean and standard deviation over seeds for each configuration.
+
+    Args:
+        groups: Configuration name to the run names of its seeds.
+
+    Returns:
+        One row per configuration, with "<metric> mean" and "<metric> std"
+        columns for each metric from summarize_run.
+    """
+    rows = {}
+    for config_name, run_names in groups.items():
+        runs = pd.DataFrame([summarize_run(name) for name in run_names])
+        statistics = runs.drop(columns="run").agg(["mean", "std"])
+        rows[config_name] = {
+            f"{metric} {statistic}": value
+            for metric, column in statistics.items()
+            for statistic, value in column.items()
+        }
+    return pd.DataFrame.from_dict(rows, orient="index")

@@ -1,0 +1,82 @@
+run: seed_44
+config:
+  model:
+    seed: 44
+    conv_channels:
+    - 32
+    - 64
+    - 128
+    dropout: 0.3
+    learning_rate: 0.0003
+    batch_size: 64
+    max_epochs: 20
+    patience: 3
+    augment: false
+    num_workers: 4
+  data:
+    seed: 42
+    train_patches: 220027
+    valid_patches: 28108
+    repeats_removed: true
+  device: cuda
+  threshold: 0.5
+metrics:
+  train:
+    accuracy: 0.9288541860771633
+    roc_auc: 0.9799090154966587
+    sensitivity_at_1%_fpr: 0.7324079580775834
+    sensitivity_at_5%_fpr: 0.906460046904631
+    sensitivity_at_10%_fpr: 0.9515131793036121
+    threshold: 0.5
+    confusion_matrix:
+    - - 126208
+      - 4702
+    - - 10952
+      - 78165
+    false_positives: 4702
+    misses: 10952
+  valid:
+    accuracy: 0.8772591433043974
+    roc_auc: 0.945642517104574
+    sensitivity_at_1%_fpr: 0.5068247739293635
+    sensitivity_at_5%_fpr: 0.7798157311039072
+    sensitivity_at_10%_fpr: 0.857532844224535
+    threshold: 0.5
+    confusion_matrix:
+    - - 15655
+      - 731
+    - - 2719
+      - 9003
+    false_positives: 731
+    misses: 2719
+  history:
+  - epoch: 1
+    train_loss: 0.408106979162207
+    valid_loss: 0.4721143098275828
+  - epoch: 2
+    train_loss: 0.3484555340941464
+    valid_loss: 0.3652921672292839
+  - epoch: 3
+    train_loss: 0.3004735647615373
+    valid_loss: 0.3971117586130707
+  - epoch: 4
+    train_loss: 0.25956399504902944
+    valid_loss: 0.33809910952764977
+  - epoch: 5
+    train_loss: 0.2346917861344289
+    valid_loss: 0.3175179420230703
+  - epoch: 6
+    train_loss: 0.21830182039156953
+    valid_loss: 0.3274090217885785
+  - epoch: 7
+    train_loss: 0.202799833707213
+    valid_loss: 0.3098518726614337
+  - epoch: 8
+    train_loss: 0.19090998984854907
+    valid_loss: 0.4497696407678983
+  - epoch: 9
+    train_loss: 0.18094588337362325
+    valid_loss: 0.38709659838177696
+  - epoch: 10
+    train_loss: 0.17270301511930072
+    valid_loss: 0.329433934717747

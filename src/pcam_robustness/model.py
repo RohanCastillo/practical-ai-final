@@ -4,33 +4,34 @@ from collections.abc import Callable
 
 import numpy as np
 import torch
+import yaml
 from torch import nn
 from torch.utils.data import DataLoader
 
+from pcam_robustness.data import MODELS_DIR, RESULTS_DIR
+
 PATCH_SIDE_PIXELS = 96
+CONVS_PER_BLOCK = 2  # beat one conv per block over 3 seeds (receptive field 36 px)
 
 
 class TumorCNN(nn.Module):
     """Convolutional network that outputs one tumor logit per patch.
 
-    Each block is one or more (3x3 convolution, batch normalization, ReLU)
-    steps, then 2x2 max pooling, which halves the image side. Dropout comes
-    before the single output layer.
+    Each block is two (3x3 convolution, batch normalization, ReLU) steps, then
+    2x2 max pooling, which halves the image side. Dropout comes before the
+    single output layer.
 
     Args:
         conv_channels: Filters in each block, e.g. [32, 64, 128].
         dropout: Share of features dropped during training.
-        convs_per_block: Convolutions in each block before the pooling.
     """
 
-    def __init__(
-        self, conv_channels: list[int], dropout: float, convs_per_block: int = 1
-    ) -> None:
+    def __init__(self, conv_channels: list[int], dropout: float) -> None:
         super().__init__()
         layers: list[nn.Module] = []
         in_channels = 3
         for out_channels in conv_channels:
-            for _ in range(convs_per_block):
+            for _ in range(CONVS_PER_BLOCK):
                 # Batch norm subtracts the mean and adds its own shift, so the
                 # conv bias would be redundant.
                 layers += [
@@ -86,3 +87,21 @@ def predict_probabilities(
                 images = change(images)
             probabilities.append(torch.sigmoid(model(images.to(device))).cpu())
     return torch.cat(probabilities).numpy()
+
+
+def load_model(run_name: str, device: torch.device) -> TumorCNN:
+    """Rebuild a trained CNN from its saved settings and weights.
+
+    Args:
+        run_name: Name used by scripts/train_cnn.py, e.g. "conv2_seed_42".
+        device: Where to put the model.
+
+    Returns:
+        The trained model.
+    """
+    results = yaml.safe_load((RESULTS_DIR / f"{run_name}.yaml").read_text())
+    settings = results["config"]["model"]
+    model = TumorCNN(settings["conv_channels"], settings["dropout"])
+    weights = torch.load(MODELS_DIR / f"{run_name}.pt", map_location=device)
+    model.load_state_dict(weights)
+    return model.to(device)

@@ -1,10 +1,9 @@
-# CNN design: three blocks (32, 64, then 128 filters, doubling each time), each
-# a 3x3 conv, batch norm, and ReLU (repeated convs_per_block times), then 2x2
-# max pooling; then dropout and one output. Training always uses random
+# Final CNN design: three blocks (32, 64, then 128 filters, doubling each
+# time), each two rounds of 3x3 conv, batch norm, and ReLU, then 2x2 max
+# pooling; then dropout and one output. Training always uses random
 # flip/rotation augmentation.
 seed: 42
 conv_channels: [32, 64, 128]
-convs_per_block: 1  # 2 doubles the depth; receptive field grows from 22 to 36 px
 dropout: 0.3  # kept: 0.5 and 0.7 made no clear difference
 learning_rate: 0.0003  # chosen by the learning-rate sweep (lowest validation loss)
 batch_size: 64

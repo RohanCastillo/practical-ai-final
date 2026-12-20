@@ -1,0 +1,14 @@
+device: cuda, train: 220027, valid: 28108
+{'epoch': 1, 'train_loss': 0.41636220452913647, 'valid_loss': 0.39743351736159654}
+{'epoch': 2, 'train_loss': 0.3470059068559462, 'valid_loss': 0.41497769735099344}
+{'epoch': 3, 'train_loss': 0.32770213367723067, 'valid_loss': 0.4776750025682027}
+{'epoch': 4, 'train_loss': 0.3190465769366639, 'valid_loss': 0.38126858797015006}
+{'epoch': 5, 'train_loss': 0.3051856457958195, 'valid_loss': 0.3837380698654481}
+{'epoch': 6, 'train_loss': 0.297851251358591, 'valid_loss': 0.3930319131345248}
+{'epoch': 7, 'train_loss': 0.29328368276364014, 'valid_loss': 0.3639129022963613}
+{'epoch': 8, 'train_loss': 0.2873369721277067, 'valid_loss': 0.3620244320755037}
+{'epoch': 9, 'train_loss': 0.28285261393248956, 'valid_loss': 0.35525160231426733}
+{'epoch': 10, 'train_loss': 0.2800680669951774, 'valid_loss': 0.3657384607349807}
+{'epoch': 11, 'train_loss': 0.2763022877938592, 'valid_loss': 0.41047449817320897}
+{'epoch': 12, 'train_loss': 0.273397140707251, 'valid_loss': 0.359844977984273}
+valid: {'accuracy': 0.8524975096058062, 'roc_auc': 0.9233496925280241, 'sensitivity_at_1%_fpr': 0.39822555877836546, 'sensitivity_at_5%_fpr': 0.6892168571916055, 'sensitivity_at_10%_fpr': 0.7993516464767104, 'threshold': 0.5, 'false_positives': 1118, 'misses': 3028}
