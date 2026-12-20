@@ -1,0 +1,17 @@
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 62ms
+Installed 1 package in 2ms
+plateau_seed_42: hue_shift_degrees done
+plateau_seed_42: saturation_scale done
+plateau_seed_42: blur_sigma_pixels done
+plateau_seed_42: noise_snr_db done
+plateau_seed_43: hue_shift_degrees done
+plateau_seed_43: saturation_scale done
+plateau_seed_43: blur_sigma_pixels done
+plateau_seed_43: noise_snr_db done
+plateau_seed_44: hue_shift_degrees done
+plateau_seed_44: saturation_scale done
+plateau_seed_44: blur_sigma_pixels done
+plateau_seed_44: noise_snr_db done
