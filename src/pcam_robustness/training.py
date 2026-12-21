@@ -98,7 +98,9 @@ def train_cnn(
         learning rate used.
     """
     torch.manual_seed(config["seed"])
-    model = TumorCNN(config["conv_channels"], config["dropout"]).to(device)
+    model = TumorCNN(
+        config["conv_channels"], config["dropout"], config["spatial_dropout"]
+    ).to(device)
     train_loader = DataLoader(
         train_data,
         batch_size=config["batch_size"],

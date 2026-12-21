@@ -18,15 +18,19 @@ class TumorCNN(nn.Module):
     """Convolutional network that outputs one tumor logit per patch.
 
     Each block is two (3x3 convolution, batch normalization, ReLU) steps, then
-    2x2 max pooling, which halves the image side. Dropout comes before the
-    single output layer.
+    2x2 max pooling, which halves the image side, then optional spatial dropout.
+    Dropout comes before the single output layer.
 
     Args:
         conv_channels: Filters in each block, e.g. [32, 64, 128].
-        dropout: Share of features dropped during training.
+        dropout: Share of features dropped before the output during training.
+        spatial_dropout: Share of whole feature maps dropped after each block
+            during training; 0 adds no layer, so older weights still load.
     """
 
-    def __init__(self, conv_channels: list[int], dropout: float) -> None:
+    def __init__(
+        self, conv_channels: list[int], dropout: float, spatial_dropout: float = 0.0
+    ) -> None:
         super().__init__()
         layers: list[nn.Module] = []
         in_channels = 3
@@ -41,6 +45,8 @@ class TumorCNN(nn.Module):
                 ]
                 in_channels = out_channels
             layers.append(nn.MaxPool2d(2))
+            if spatial_dropout > 0:
+                layers.append(nn.Dropout2d(spatial_dropout))
         self.features = nn.Sequential(*layers)
         side_pixels = PATCH_SIDE_PIXELS // 2 ** len(conv_channels)
         self.classifier = nn.Sequential(
@@ -101,7 +107,11 @@ def load_model(run_name: str, device: torch.device) -> TumorCNN:
     """
     results = yaml.safe_load((RESULTS_DIR / f"{run_name}.yaml").read_text())
     settings = results["config"]["model"]
-    model = TumorCNN(settings["conv_channels"], settings["dropout"])
+    model = TumorCNN(
+        settings["conv_channels"],
+        settings["dropout"],
+        settings.get("spatial_dropout", 0.0),  # runs saved before the setting had 0
+    )
     weights = torch.load(MODELS_DIR / f"{run_name}.pt", map_location=device)
     model.load_state_dict(weights)
     return model.to(device)

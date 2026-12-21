@@ -6,6 +6,7 @@
 seed: 42
 conv_channels: [32, 64, 128]
 dropout: 0.3  # kept: 0.5 and 0.7 made no clear difference
+spatial_dropout: 0.0  # share of feature maps dropped after each block; 0 = off
 learning_rate: 0.0003  # starting rate, chosen by the learning-rate sweep
 batch_size: 64
 max_epochs: 20
