@@ -100,7 +100,7 @@ def save_results(run_name: str, config: dict, metrics: dict) -> None:
     """Write a run's settings and metrics to results/<run_name>.yaml.
 
     Args:
-        run_name: Name of the run, e.g. "hematoxylin_rule".
+        run_name: Name of the run, e.g. "center_hematoxylin_rule".
         config: Every setting the run used, including its seed.
         metrics: Metrics keyed by split name, e.g. "valid".
     """
@@ -115,7 +115,7 @@ def load_results(run_name: str) -> dict:
     """Read a run's settings and metrics from results/<run_name>.yaml.
 
     Args:
-        run_name: Name of the run, e.g. "conv2_seed_42".
+        run_name: Name of the run, e.g. "plateau_seed_42".
 
     Returns:
         The run, config, and metrics saved by save_results.
@@ -127,7 +127,7 @@ def summarize_run(run_name: str) -> dict:
     """Key validation results of one CNN training run.
 
     Args:
-        run_name: Name of the run, e.g. "conv2_seed_42".
+        run_name: Name of the run, e.g. "plateau_seed_42".
 
     Returns:
         The run name, best epoch, its validation loss, train and validation

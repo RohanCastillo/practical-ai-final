@@ -3,7 +3,7 @@
 Meant for Amarel (see train_cnn.slurm), where the full training set fits. Run
 from the repository root, for example:
 
-    uv run --no-sources python scripts/train_cnn.py --run-name cnn_full
+    uv run --no-sources python scripts/train_cnn.py --run-name plateau_seed_42
     uv run --no-sources python scripts/train_cnn.py --quick
     uv run --no-sources python scripts/train_cnn.py --set learning_rate=0.0003
 """
@@ -31,12 +31,6 @@ def parse_arguments() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run-name", default="cnn", help="name for saved files")
-    parser.add_argument(
-        "--train-patches",
-        type=int,
-        default=0,
-        help="seeded subset size (20000 matches the local subset); 0 uses all",
-    )
     parser.add_argument("--quick", action="store_true", help="tiny run to test setup")
     parser.add_argument(
         "--set",
@@ -74,12 +68,11 @@ def main() -> None:
     for setting in arguments.set:
         key, value = setting.split("=", 1)
         config[key] = yaml.safe_load(value)
-    seed = load_config("data")["seed"]
     if arguments.quick:
         config["max_epochs"] = 2
     limits = QUICK_PATCHES if arguments.quick else {"train": None, "valid": None}
-    train_data = load_split("train", arguments.train_patches, seed, limits["train"])
-    valid_data = load_split("valid", 0, seed, limits["valid"])
+    train_data = load_split("train", limits["train"])
+    valid_data = load_split("valid", limits["valid"])
     device = select_device()
     print(f"device: {device}, train: {len(train_data)}, valid: {len(valid_data)}")
     model, history = train_cnn(train_data, valid_data, config, device)
@@ -94,7 +87,6 @@ def main() -> None:
     run_config = {
         "model": config,
         "data": {
-            "seed": seed,
             "train_patches": len(train_data),
             "valid_patches": len(valid_data),
             "repeats_removed": True,

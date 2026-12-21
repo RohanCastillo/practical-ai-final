@@ -93,13 +93,12 @@ def score_model(
 def main() -> None:
     """Score every model on the test set and save one results file."""
     arguments = parse_arguments()
-    data_seed = load_config("data")["seed"]
     false_positive_rate = load_config("robustness")["false_positive_rate"]
     limit = QUICK_PATCHES if arguments.quick else None
-    valid_data = load_split("valid", 0, data_seed, limit)
+    valid_data = load_split("valid", limit)
     # The quick check stands validation in for test, so the test set is
     # first used in the real run.
-    test_data = valid_data if arguments.quick else load_split("test", 0, data_seed)
+    test_data = valid_data if arguments.quick else load_split("test")
     device = select_device()
     metrics = {}
     for run_name in arguments.models:
@@ -113,7 +112,6 @@ def main() -> None:
         "models": arguments.models,
         "split": "valid (quick check)" if arguments.quick else "test",
         "patches": len(test_data),
-        "data_seed": data_seed,
         "threshold_rule": f"{false_positive_rate:.0%} false-positive rate on "
         "clean validation",
     }

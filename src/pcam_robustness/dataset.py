@@ -10,7 +10,6 @@ from torch.utils.data import Dataset
 from pcam_robustness.data import (
     RAW_DATA_DIR,
     download_file,
-    draw_subset,
     file_name,
     first_copies,
     load_labels,
@@ -49,15 +48,11 @@ class PCamDataset(Dataset):
         return image, self.labels[position]
 
 
-def load_split(
-    split: str, patch_count: int, seed: int, limit: int | None = None
-) -> PCamDataset:
+def load_split(split: str, limit: int | None = None) -> PCamDataset:
     """Download a split if needed and build its dataset without repeated patches.
 
     Args:
         split: "train", "valid", or "test".
-        patch_count: Seeded subset size; 0 keeps every patch.
-        seed: Seed for the subset.
         limit: Keep only the first this many patches (quick runs).
 
     Returns:
@@ -65,9 +60,6 @@ def load_split(
     """
     for part in ["x", "y", "meta"]:
         download_file(split, part)
-    indices = first_copies(load_metadata(split))
-    if patch_count:
-        indices = draw_subset(indices, patch_count, seed)
-    indices = indices[:limit]
+    indices = first_copies(load_metadata(split))[:limit]
     images_path = RAW_DATA_DIR / file_name(split, "x")
     return PCamDataset(images_path, load_labels(split), indices)

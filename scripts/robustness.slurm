@@ -1,6 +1,6 @@
 #!/bin/bash
 # Robustness tests on one Amarel GPU. Submit from the repository root:
-#   sbatch scripts/robustness.slurm --models cnn_seed42 cnn_seed43 cnn_seed44
+#   sbatch scripts/robustness.slurm --models plateau_seed_42 plateau_seed_43 plateau_seed_44
 # Arguments after the file name go to scripts/robustness.py.
 #SBATCH --job-name=pcam-robust
 #SBATCH --partition=gpu

@@ -12,6 +12,9 @@ dependencies = [
     "h5py>=3.16.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
+    "onnx>=1.24.0",
+    "onnxruntime>=1.32.0",
+    "onnxscript>=0.7.2",
     "pandas>=3.1.2",
     "pyyaml>=6.0.5",
     "scikit-image>=0.26.0",
@@ -70,7 +73,10 @@ dev = [
     "types-pyyaml>=6.0.12.20261217",
 ]
 
-# h5py, scikit-learn, and scikit-image ship without type information.
+# These libraries ship without type information.
 [[tool.mypy.overrides]]
-module = ["h5py", "h5py.*", "sklearn.*", "skimage.*", "torchvision.*", "captum.*"]
+module = [
+    "h5py", "h5py.*", "sklearn.*", "skimage.*", "torchvision.*", "captum.*",
+    "onnxruntime",
+]
 ignore_missing_imports = true

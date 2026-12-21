@@ -1,0 +1,11 @@
+   Building pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+warning: `build_system.requires = ["uv-build>=0.12.9,<0.13.0"]` does not contain the current uv version 0.13.5
+      Built pcam-robustness @ file:///cache/home/rsc172/practical-ai-final
+Uninstalled 1 package in 96ms
+Installed 1 package in 13ms
+plateau_seed_42 done
+plateau_seed_43 done
+plateau_seed_44 done
+      accuracy  roc_auc  sensitivity  false_positive_rate  sensitivity_at_5%_fpr
+mean     0.856    0.907        0.729                0.044                  0.741
+std      0.013    0.020        0.028                0.002                  0.030

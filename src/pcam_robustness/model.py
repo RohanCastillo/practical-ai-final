@@ -93,7 +93,7 @@ def load_model(run_name: str, device: torch.device) -> TumorCNN:
     """Rebuild a trained CNN from its saved settings and weights.
 
     Args:
-        run_name: Name used by scripts/train_cnn.py, e.g. "conv2_seed_42".
+        run_name: Name used by scripts/train_cnn.py, e.g. "plateau_seed_42".
         device: Where to put the model.
 
     Returns:

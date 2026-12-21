@@ -4,8 +4,9 @@ Every model sees the same patches, noise, and severity levels. Each model's
 threshold is set on clean validation patches (configs/robustness.yaml) and
 kept fixed. Run from the repository root, for example:
 
-    uv run --no-sources python scripts/robustness.py --models cnn_seed42 cnn_seed43
-    uv run --no-sources python scripts/robustness.py --models cnn --quick
+    uv run --no-sources python scripts/robustness.py \
+        --models plateau_seed_42 plateau_seed_43 plateau_seed_44
+    uv run python scripts/robustness.py --models plateau_seed_42 --quick
 """
 
 import argparse
@@ -30,9 +31,6 @@ def parse_arguments() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--models", nargs="+", required=True, help="runs in models/")
-    parser.add_argument(
-        "--split", default="valid", choices=["valid", "test"], help="test: final only"
-    )
     parser.add_argument("--quick", action="store_true", help="tiny run to test setup")
     return parser.parse_args()
 
@@ -41,20 +39,13 @@ def main() -> None:
     """Score every model under every change and save one results file."""
     arguments = parse_arguments()
     config = load_config("robustness")
-    data_seed = load_config("data")["seed"]
     limit = QUICK_PATCHES if arguments.quick else None
-    valid_data = load_split("valid", 0, data_seed, limit)
-    scored_data = (
-        valid_data
-        if arguments.split == "valid"
-        else load_split(arguments.split, 0, data_seed, limit)
-    )
+    valid_data = load_split("valid", limit)
     loader_settings = {
         "batch_size": config["batch_size"],
         "num_workers": config["num_workers"],
     }
     valid_loader = DataLoader(valid_data, **loader_settings)
-    scored_loader = DataLoader(scored_data, **loader_settings)
     device = select_device()
     thresholds, rows = {}, []
     for run_name in arguments.models:
@@ -69,7 +60,7 @@ def main() -> None:
             levels = config[change_name]
             scores = robustness_scores(
                 model,
-                scored_loader,
+                valid_loader,
                 change_name,
                 levels,
                 threshold,
@@ -80,12 +71,11 @@ def main() -> None:
     run_config = {
         **config,
         "models": arguments.models,
-        "split": arguments.split,
-        "patches": len(scored_data),
-        "data_seed": data_seed,
+        "split": "valid",
+        "patches": len(valid_data),
         "thresholds": thresholds,
     }
-    run_name = f"robustness_{arguments.split}" + ("_quick" if arguments.quick else "")
+    run_name = "robustness_valid_quick" if arguments.quick else "robustness_valid"
     save_results(run_name, run_config, {"rows": rows})
 
 

@@ -1,0 +1,59 @@
+run: test_final
+config:
+  models:
+  - plateau_seed_42
+  - plateau_seed_43
+  - plateau_seed_44
+  split: test
+  patches: 29383
+  data_seed: 42
+  threshold_rule: 5% false-positive rate on clean validation
+metrics:
+  plateau_seed_42:
+    accuracy: 0.8557669400673859
+    roc_auc: 0.9103893851401192
+    sensitivity_at_1%_fpr: 0.58488533169155
+    sensitivity_at_5%_fpr: 0.7403416961674619
+    sensitivity_at_10%_fpr: 0.8067569647529629
+    threshold: 0.4410671293735504
+    confusion_matrix:
+    - - 15687
+      - 702
+    - - 3536
+      - 9458
+    false_positives: 702
+    misses: 3536
+    sensitivity: 0.7278744035708788
+    false_positive_rate: 0.042833607907743
+  plateau_seed_43:
+    accuracy: 0.8684273219208386
+    roc_auc: 0.9240273250960354
+    sensitivity_at_1%_fpr: 0.5981222102508851
+    sensitivity_at_5%_fpr: 0.7715868862551947
+    sensitivity_at_10%_fpr: 0.8376943204555949
+    threshold: 0.3958826959133148
+    confusion_matrix:
+    - - 15672
+      - 717
+    - - 3149
+      - 9845
+    false_positives: 717
+    misses: 3149
+    sensitivity: 0.7576573803293828
+    false_positive_rate: 0.04374885593995973
+  plateau_seed_44:
+    accuracy: 0.8424258925228874
+    roc_auc: 0.8851403492544416
+    sensitivity_at_1%_fpr: 0.5494074188086809
+    sensitivity_at_5%_fpr: 0.711713098353086
+    sensitivity_at_10%_fpr: 0.7802062490380175
+    threshold: 0.30680370330810547
+    confusion_matrix:
+    - - 15637
+      - 752
+    - - 3878
+      - 9116
+    false_positives: 752
+    misses: 3878
+    sensitivity: 0.7015545636447591
+    false_positive_rate: 0.045884434681798765
