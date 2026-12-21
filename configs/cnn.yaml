@@ -11,3 +11,8 @@ batch_size: 64
 max_epochs: 20
 patience: 5  # stop after this many epochs without a better validation loss
 num_workers: 4  # processes reading patches from disk in parallel
+# Color and blur augmentation, each level drawn per training patch; the
+# defaults turn it off (the final plateau models were trained without it).
+augment_hue_max_degrees: 0  # hue shift uniform in +-this many degrees
+augment_saturation_max_scale: 1.0  # saturation scale log-uniform in [1/x, x]
+augment_blur_max_sigma_pixels: 0  # blur sigma uniform in [0, x] pixels

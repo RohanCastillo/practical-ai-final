@@ -1,12 +1,15 @@
 """Train the CNN with early stopping on validation loss."""
 
 import copy
+import math
+from collections.abc import Callable
 
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from pcam_robustness.model import TumorCNN
+from pcam_robustness.robustness import blur, scale_saturation, shift_hue
 
 # Halve the learning rate after this many epochs without a better validation
 # loss (early stopping waits longer, so the rate drops before training stops).
@@ -43,21 +46,73 @@ def random_orientation(images: torch.Tensor) -> torch.Tensor:
     return rotations[turns, torch.arange(patch_count)]
 
 
+def random_appearance(
+    images: torch.Tensor,
+    hue_max_degrees: float,
+    saturation_max_scale: float,
+    blur_max_sigma_pixels: float,
+) -> torch.Tensor:
+    """Give each patch its own random hue shift, saturation scale, and blur.
+
+    Levels are drawn per patch, not per batch, so batch norm cannot undo a
+    change shared by the whole batch. Hue is uniform in +-hue_max_degrees,
+    saturation is log-uniform in [1/saturation_max_scale,
+    saturation_max_scale] (weaker and stronger equally likely), and blur sigma
+    is uniform in [0, blur_max_sigma_pixels].
+
+    Args:
+        images: Batch of patches, shape (patches, 3, 96, 96).
+        hue_max_degrees: Largest hue shift; 0 turns hue changes off.
+        saturation_max_scale: Largest saturation factor (>= 1); 1 turns
+            saturation changes off.
+        blur_max_sigma_pixels: Largest blur width; 0 turns blur off.
+
+    Returns:
+        The changed patches, same shape.
+    """
+    if (
+        hue_max_degrees == 0
+        and saturation_max_scale == 1
+        and blur_max_sigma_pixels == 0
+    ):
+        return images
+    patch_count = len(images)
+    hue_shifts_degrees = hue_max_degrees * (2 * torch.rand(patch_count) - 1)
+    saturation_scales = torch.exp(
+        math.log(saturation_max_scale) * (2 * torch.rand(patch_count) - 1)
+    )
+    blur_sigmas_pixels = blur_max_sigma_pixels * torch.rand(patch_count)
+    changed = [
+        blur(scale_saturation(shift_hue(image[None], hue), saturation), sigma)[0]
+        for image, hue, saturation, sigma in zip(
+            images,
+            hue_shifts_degrees.tolist(),
+            saturation_scales.tolist(),
+            blur_sigmas_pixels.tolist(),
+            strict=True,
+        )
+    ]
+    return torch.stack(changed)
+
+
 def run_epoch(
     model: nn.Module,
     loader: DataLoader,
     device: torch.device,
     optimizer: torch.optim.Optimizer | None = None,
+    augment: Callable[[torch.Tensor], torch.Tensor] | None = None,
 ) -> float:
     """Run one pass over a loader, training only if an optimizer is given.
 
-    Training passes give each patch a random orientation first.
+    Training passes give each patch a random orientation first, then apply
+    augment (if given) on the device.
 
     Args:
         model: The model.
         loader: Batches of (images, labels).
         device: Where to run the model.
         optimizer: Updates the weights; None to only measure the loss.
+        augment: Extra image changes for training passes; None for none.
 
     Returns:
         Mean binary cross-entropy loss per patch.
@@ -69,7 +124,10 @@ def run_epoch(
         for images, labels in loader:
             if optimizer is not None:
                 images = random_orientation(images)
-            loss = loss_function(model(images.to(device)), labels.to(device))
+            images = images.to(device)
+            if optimizer is not None and augment is not None:
+                images = augment(images)
+            loss = loss_function(model(images), labels.to(device))
             if optimizer is not None:
                 optimizer.zero_grad()
                 loss.backward()
@@ -85,7 +143,9 @@ def train_cnn(
 
     Stops when validation loss has not improved for config["patience"] epochs.
     The learning rate starts at config["learning_rate"] and is halved whenever
-    validation loss stalls for LR_DROP_PATIENCE_EPOCHS epochs.
+    validation loss stalls for LR_DROP_PATIENCE_EPOCHS epochs. Training patches
+    get random orientations, plus random hue, saturation, and blur changes
+    when the config's augment_* settings turn them on.
 
     Args:
         train_data: Training patches.
@@ -113,11 +173,20 @@ def train_cnn(
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, factor=LR_DROP_FACTOR, patience=LR_DROP_PATIENCE_EPOCHS
     )
+
+    def augment(images: torch.Tensor) -> torch.Tensor:
+        return random_appearance(
+            images,
+            config["augment_hue_max_degrees"],
+            config["augment_saturation_max_scale"],
+            config["augment_blur_max_sigma_pixels"],
+        )
+
     history: list[dict] = []
     best_state, best_loss, best_epoch = None, float("inf"), 0
     for epoch in range(1, config["max_epochs"] + 1):
         learning_rate = optimizer.param_groups[0]["lr"]
-        train_loss = run_epoch(model, train_loader, device, optimizer)
+        train_loss = run_epoch(model, train_loader, device, optimizer, augment)
         valid_loss = run_epoch(model, valid_loader, device)
         history.append(
             {
